@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Security Risk Analytics
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+
+        <h1 class="text-info">
+            📊 Security Risk Analytics
+        </h1>
+
+        <p class="text-muted">
+            AI-powered employee risk and security activity analysis
+        </p>
+
+    </div>
+
+
+    <!-- Risk Statistics -->
+    <div class="row g-4 mb-5">
+
+        <!-- Average Risk -->
+        <div class="col-md-3">
+
+            <div class="card bg-dark text-white shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-info">
+                        Average Risk Score
+                    </h5>
+
+                    <h2>
+                        {{ average_risk }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Highest Risk -->
+        <div class="col-md-3">
+
+            <div class="card bg-dark text-white shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-danger">
+                        Highest Risk Score
+                    </h5>
+
+                    <h2>
+                        {{ highest_risk }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Failed Logins -->
+        <div class="col-md-3">
+
+            <div class="card bg-dark text-white shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-warning">
+                        Failed Logins
+                    </h5>
+
+                    <h2>
+                        {{ failed_logins }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Sensitive Access -->
+        <div class="col-md-3">
+
+            <div class="card bg-dark text-white shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-danger">
+                        Sensitive Access
+                    </h5>
+
+                    <h2>
+                        {{ sensitive_access }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Activity Statistics -->
+    <div class="row g-4 mb-5">
+
+        <!-- Total Activity -->
+        <div class="col-md-4">
+
+            <div class="card bg-dark text-white shadow">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-info">
+                        Total Activity
+                    </h5>
+
+                    <h2>
+                        {{ total_activity }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Suspicious Activity -->
+        <div class="col-md-4">
+
+            <div class="card bg-dark text-white shadow">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-warning">
+                        Suspicious Activity
+                    </h5>
+
+                    <h2>
+                        {{ suspicious_activity }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Critical Alerts -->
+        <div class="col-md-4">
+
+            <div class="card bg-dark text-white shadow">
+
+                <div class="card-body text-center">
+
+                    <h5 class="text-danger">
+                        Open Critical Alerts
+                    </h5>
+
+                    <h2>
+                        {{ open_critical_alerts }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Highest Risk Employees -->
+    <div class="card bg-dark text-white shadow mb-5">
+
+        <div class="card-body">
+
+            <h3 class="text-info mb-4">
+                🚨 Highest-Risk Employees
+            </h3>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-dark table-striped table-hover">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Employee</th>
+
+                            <th>Employee ID</th>
+
+                            <th>Risk Score</th>
+
+                            <th>Threat Level</th>
+
+                            <th>Alerts</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for employee in highest_risk_employees %}
+
+                        <tr>
+
+                            <td>
+                                {{ employee.full_name }}
+                            </td>
+
+
+                            <td>
+                                {{ employee.employee_id }}
+                            </td>
+
+
+                            <td>
+
+                                <strong>
+                                    {{ employee.employee_risk|floatformat:2 }}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                {% if employee.employee_risk >= 80 %}
+
+                                    <span class="badge bg-danger">
+                                        🔴 Critical
+                                    </span>
+
+                                {% elif employee.employee_risk >= 50 %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        🟡 Medium
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-success">
+                                        🟢 Low
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                {{ employee.alert_count }}
+                            </td>
+
+
+                            <td>
+
+                                <a
+                                    href="{% url 'employee_detail' employee.employee_id %}"
+                                    class="btn btn-outline-info btn-sm"
+                                >
+                                    View Employee
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" class="text-center">
+
+                                No risk data available.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

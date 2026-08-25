@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Activity Logs
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="text-info">
+                📋 Employee Activity Logs
+            </h2>
+
+            <p class="text-muted mb-0">
+                Monitor employee login and file activity
+            </p>
+        </div>
+
+        <a href="/" class="btn btn-outline-info">
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- Filters -->
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- Employee Search -->
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Search Employee
+                        </label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ search }}"
+                            class="form-control"
+                            placeholder="Name or Employee ID"
+                        >
+
+                    </div>
+
+
+                    <!-- Login Status -->
+                    <div class="col-md-2">
+
+                        <label class="form-label">
+                            Login Status
+                        </label>
+
+                        <select
+                            name="status"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                All
+                            </option>
+
+                            <option
+                                value="Success"
+                                {% if status == "Success" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Success
+                            </option>
+
+                            <option
+                                value="Failed"
+                                {% if status == "Failed" %}
+                                    selected
+                                {% endif %}
+                            >
+                                Failed
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Suspicious -->
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Activity Type
+                        </label>
+
+                        <select
+                            name="suspicious"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                All Activity
+                            </option>
+
+                            <option
+                                value="yes"
+                                {% if suspicious == "yes" %}
+                                    selected
+                                {% endif %}
+                            >
+                                ⚠️ Suspicious Only
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Buttons -->
+                    <div class="col-md-3">
+
+                        <button
+                            type="submit"
+                            class="btn btn-info me-2"
+                        >
+                            🔎 Filter
+                        </button>
+
+                        <a
+                            href="{% url 'activity_logs' %}"
+                            class="btn btn-outline-light"
+                        >
+                            Reset
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- Activity Table -->
+    <div class="table-responsive">
+
+        <table class="table table-dark table-striped table-hover align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>Employee</th>
+                    <th>Login Time</th>
+                    <th>Status</th>
+                    <th>Failed Attempts</th>
+                    <th>Files Downloaded</th>
+                    <th>Download Size</th>
+                    <th>Sensitive Access</th>
+                    <th>IP Address</th>
+                    <th>Device</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for log in page_obj %}
+
+                <tr>
+
+                    <!-- Employee -->
+                    <td>
+
+                        <a
+                            href="{% url 'employee_detail' log.employee.employee_id %}"
+                            class="text-info text-decoration-none fw-bold"
+                        >
+                            {{ log.employee.full_name }}
+                        </a>
+
+                        <br>
+
+                        <small class="text-muted">
+                            {{ log.employee.employee_id }}
+                        </small>
+
+                    </td>
+
+
+                    <!-- Login Time -->
+                    <td>
+                        {{ log.login_time|date:"d M Y H:i" }}
+                    </td>
+
+
+                    <!-- Login Status -->
+                    <td>
+
+                        {% if log.login_status == "Success" %}
+
+                            <span class="badge bg-success">
+                                🟢 Success
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                🔴 Failed
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Failed Attempts -->
+                    <td>
+
+                        {% if log.failed_attempts >= 2 %}
+
+                            <span class="text-danger fw-bold">
+                                {{ log.failed_attempts }}
+                            </span>
+
+                        {% else %}
+
+                            {{ log.failed_attempts }}
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Files Downloaded -->
+                    <td>
+
+                        {% if log.files_downloaded >= 7 %}
+
+                            <span class="text-danger fw-bold">
+                                {{ log.files_downloaded }}
+                            </span>
+
+                        {% else %}
+
+                            {{ log.files_downloaded }}
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Download Size -->
+                    <td>
+                        {{ log.download_size_mb|floatformat:2 }} MB
+                    </td>
+
+
+                    <!-- Sensitive Access -->
+                    <td>
+
+                        {% if log.sensitive_file_access %}
+
+                            <span class="badge bg-danger">
+                                🔴 Yes
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-success">
+                                🟢 No
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- IP -->
+                    <td>
+                        {{ log.ip_address }}
+                    </td>
+
+
+                    <!-- Device -->
+                    <td>
+                        {{ log.device }}
+                    </td>
+
+                </tr>
+
+
+            {% empty %}
+
+                <tr>
+
+                    <td
+                        colspan="9"
+                        class="text-center py-5"
+                    >
+                        No activity logs found.
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <nav class="mt-4">
+
+        <ul class="pagination justify-content-center">
+
+            {% if page_obj.has_previous %}
+
+                <li class="page-item">
+
+                    <a
+                        class="page-link"
+                        href="?search={{ search }}&status={{ status }}&suspicious={{ suspicious }}&page={{ page_obj.previous_page_number }}"
+                    >
+                        Previous
+                    </a>
+
+                </li>
+
+            {% endif %}
+
+
+            <li class="page-item active">
+
+                <span class="page-link">
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+                </span>
+
+            </li>
+
+
+            {% if page_obj.has_next %}
+
+                <li class="page-item">
+
+                    <a
+                        class="page-link"
+                        href="?search={{ search }}&status={{ status }}&suspicious={{ suspicious }}&page={{ page_obj.next_page_number }}"
+                    >
+                        Next
+                    </a>
+
+                </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

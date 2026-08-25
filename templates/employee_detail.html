@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Employee Details
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="text-info">
+                👤 Employee Details
+            </h2>
+
+            <p class="text-muted mb-0">
+                Detailed AI-based insider threat analysis
+            </p>
+        </div>
+
+        <a href="/" class="btn btn-outline-info">
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- Employee Information -->
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-body">
+
+            <h3 class="text-info">
+                {{ employee.full_name }}
+            </h3>
+
+            <p class="mb-0">
+                Employee ID:
+                <strong>{{ employee.employee_id }}</strong>
+            </p>
+
+        </div>
+
+    </div>
+
+
+    {% for alert in alerts %}
+
+    <!-- Risk Summary -->
+    <div class="row g-4 mb-4">
+
+        <!-- Risk Score -->
+        <div class="col-md-4">
+
+            <div class="card bg-primary text-white shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <h5>AI Risk Score</h5>
+
+                    <div class="display-4 fw-bold">
+                        {{ alert.risk_score|floatformat:2 }}
+                    </div>
+
+                    <small>
+                        Out of 100
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Threat Level -->
+        <div class="col-md-4">
+
+            <div class="card shadow h-100
+                {% if alert.severity == 'Critical' %}
+                    bg-danger text-white
+                {% elif alert.severity == 'Medium' %}
+                    bg-warning text-dark
+                {% else %}
+                    bg-success text-white
+                {% endif %}
+            ">
+
+                <div class="card-body text-center">
+
+                    <h5>Threat Level</h5>
+
+                    <div class="display-6 fw-bold">
+                        {% if alert.severity == "Critical" %}
+                            🔴 Critical
+                        {% elif alert.severity == "Medium" %}
+                            🟡 Medium
+                        {% else %}
+                            🟢 Low
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Alert Status -->
+        <div class="col-md-4">
+
+            <div class="card bg-secondary text-white shadow h-100">
+
+                <div class="card-body text-center">
+
+                    <h5>Alert Status</h5>
+
+                    <div class="display-6 fw-bold">
+
+                        {% if alert.is_resolved %}
+                            ✅ Resolved
+                        {% else %}
+                            🚨 Active
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AI Explanation -->
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-header text-info">
+            <h4 class="mb-0">
+                🤖 AI Risk Explanation
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <p class="lead mb-0">
+                {{ alert.reason }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- AI Activity Factors -->
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-header text-info">
+            <h4 class="mb-0">
+                🔍 AI Activity Factors
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <!-- Login Hour -->
+                <div class="col-md-6">
+
+                    <div class="border rounded p-3">
+
+                        <h6 class="text-info">
+                            🕐 Login Hour
+                        </h6>
+
+                        <h4>
+                            {{ alert.login_hour }}:00
+                        </h4>
+
+                        {% if alert.login_hour < 7 or alert.login_hour >= 22 %}
+                            <span class="badge bg-danger">
+                                Unusual Login Time
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                Normal Login Time
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Files Downloaded -->
+                <div class="col-md-6">
+
+                    <div class="border rounded p-3">
+
+                        <h6 class="text-info">
+                            📁 Files Downloaded
+                        </h6>
+
+                        <h4>
+                            {{ alert.files_downloaded }}
+                        </h4>
+
+                        {% if alert.files_downloaded >= 7 %}
+                            <span class="badge bg-danger">
+                                High Activity
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                Normal Activity
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Failed Attempts -->
+                <div class="col-md-6">
+
+                    <div class="border rounded p-3">
+
+                        <h6 class="text-info">
+                            🔐 Failed Login Attempts
+                        </h6>
+
+                        <h4>
+                            {{ alert.failed_attempts }}
+                        </h4>
+
+                        {% if alert.failed_attempts >= 2 %}
+                            <span class="badge bg-danger">
+                                Suspicious
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                Normal
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Download Size -->
+                <div class="col-md-6">
+
+                    <div class="border rounded p-3">
+
+                        <h6 class="text-info">
+                            💾 Download Size
+                        </h6>
+
+                        <h4>
+                            {{ alert.download_size_mb|floatformat:2 }} MB
+                        </h4>
+
+                        {% if alert.download_size_mb >= 100 %}
+                            <span class="badge bg-danger">
+                                Large Download
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                Normal
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Sensitive Access -->
+                <div class="col-md-6">
+
+                    <div class="border rounded p-3">
+
+                        <h6 class="text-info">
+                            🔒 Sensitive File Access
+                        </h6>
+
+                        <h4>
+
+                            {% if alert.sensitive_access %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+
+                        </h4>
+
+                        {% if alert.sensitive_access %}
+                            <span class="badge bg-danger">
+                                Sensitive Access Detected
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success">
+                                No Sensitive Access
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Created -->
+                <div class="col-md-6">
+
+                    <div class="border rounded p-3">
+
+                        <h6 class="text-info">
+                            📅 Alert Created
+                        </h6>
+
+                        <h4>
+                            {{ alert.created_at|date:"d M Y H:i" }}
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {% empty %}
+
+    <!-- No Alert -->
+    <div class="alert alert-success">
+        No security alerts found for this employee.
+    </div>
+
+    {% endfor %}
+
+
+    <!-- Back -->
+    <div class="text-center mb-5">
+
+        <a href="/" class="btn btn-info">
+            ← Back to Dashboard
+        </a>
+
+        <a href="/alerts/" class="btn btn-outline-info">
+            View All Alerts
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

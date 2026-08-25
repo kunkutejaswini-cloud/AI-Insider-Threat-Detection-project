@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+
+<h2 class="text-info mb-4">Reports Dashboard</h2>
+
+<div class="row">
+
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3>{{ total }}</h3>
+                <p>Total Employees</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h3>{{ critical }}</h3>
+                <p>Critical Threats</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h3>{{ medium }}</h3>
+                <p>Medium Threats</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h3>{{ low }}</h3>
+                <p>Low Threats</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

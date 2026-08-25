@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Security Login
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card bg-dark text-white shadow">
+
+                <div class="card-body p-4">
+
+                    <div class="text-center mb-4">
+
+                        <h2 class="text-info">
+                            🛡 Security Login
+                        </h2>
+
+                        <p class="text-muted">
+                            AI-Based Insider Threat Detection System
+                        </p>
+
+                    </div>
+
+
+                    {% if form.errors %}
+
+                        <div class="alert alert-danger">
+                            Invalid username or password.
+                            Please try again.
+                        </div>
+
+                    {% endif %}
+
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Username
+                            </label>
+
+                            <input
+                                type="text"
+                                name="username"
+                                class="form-control"
+                                required
+                                autofocus
+                            >
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Password
+                            </label>
+
+                            <input
+                                type="password"
+                                name="password"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-info w-100"
+                        >
+                            🔐 Login
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
