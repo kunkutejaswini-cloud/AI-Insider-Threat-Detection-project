@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Employee
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="text-info">
+            👤 Add New Employee
+        </h2>
+
+        <a
+            href="{% url 'employee_list' %}"
+            class="btn btn-outline-info"
+        >
+            ← Back to Employees
+        </a>
+
+    </div>
+
+
+    <div class="card bg-dark text-white shadow">
+
+        <div class="card-body">
+
+            {% if error %}
+
+            <div class="alert alert-danger">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Employee ID
+                    </label>
+
+                    <input
+                        type="text"
+                        name="employee_id"
+                        class="form-control"
+                        placeholder="Example: EMP101"
+                        value="{{ employee_id|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="full_name"
+                        class="form-control"
+                        placeholder="Enter employee name"
+                        value="{{ full_name|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Department
+                    </label>
+
+                    <input
+                        type="text"
+                        name="department"
+                        class="form-control"
+                        placeholder="Example: Finance"
+                        value="{{ department|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Role
+                    </label>
+
+                    <input
+                        type="text"
+                        name="role"
+                        class="form-control"
+                        placeholder="Example: Accountant"
+                        value="{{ role|default:'' }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Status
+                    </label>
+
+                    <select
+                        name="status"
+                        class="form-select"
+                    >
+
+                        <option
+                            value="Active"
+                            {% if status == "Active" %}selected{% endif %}
+                        >
+                            Active
+                        </option>
+
+                        <option
+                            value="Inactive"
+                            {% if status == "Inactive" %}selected{% endif %}
+                        >
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-info"
+                >
+                    ➕ Add Employee
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

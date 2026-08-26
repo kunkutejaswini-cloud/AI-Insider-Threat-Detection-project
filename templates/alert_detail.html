@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Alert Investigation
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="text-info">
+            🔍 Alert Investigation
+        </h2>
+
+        <a href="{% url 'alerts' %}" class="btn btn-outline-info">
+            ← Back to Alerts
+        </a>
+
+    </div>
+
+
+    <!-- Alert Summary -->
+
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-header">
+
+            <h4 class="text-info mb-0">
+                Security Alert #{{ alert.id }}
+            </h4>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <!-- Employee -->
+
+                <div class="col-md-6">
+
+                    <h6 class="text-muted">
+                        Employee
+                    </h6>
+
+                    <h4>
+                        {{ alert.employee.full_name }}
+                    </h4>
+
+                    <p class="mb-0">
+                        Employee ID:
+                        <strong>
+                            {{ alert.employee.employee_id }}
+                        </strong>
+                    </p>
+
+                </div>
+
+
+                <!-- Risk Score -->
+
+                <div class="col-md-3">
+
+                    <h6 class="text-muted">
+                        Risk Score
+                    </h6>
+
+                    <h3 class="text-danger">
+                        {{ alert.risk_score|floatformat:2 }}
+                    </h3>
+
+                </div>
+
+
+                <!-- Severity -->
+
+                <div class="col-md-3">
+
+                    <h6 class="text-muted">
+                        Severity
+                    </h6>
+
+                    {% if alert.severity == "Critical" %}
+
+                        <span class="badge bg-danger fs-6">
+                            🔴 Critical
+                        </span>
+
+                    {% elif alert.severity == "Medium" %}
+
+                        <span class="badge bg-warning text-dark fs-6">
+                            🟡 Medium
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-success fs-6">
+                            🟢 Low
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Why is this employee risky? -->
+
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-header">
+
+            <h4 class="text-info mb-0">
+                🤖 Why was this alert generated?
+            </h4>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="alert alert-warning">
+
+                {{ alert.reason }}
+
+            </div>
+
+            <p class="text-muted mb-0">
+                The explanation above is generated from the employee
+                activity features used by the AI risk detection system.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Activity Evidence -->
+
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-header">
+
+            <h4 class="text-info mb-0">
+                📊 Activity Evidence
+            </h4>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+
+                <!-- Login Hour -->
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted">
+                            Login Hour
+                        </small>
+
+                        <h4>
+                            {{ alert.login_hour }}:00
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Files Downloaded -->
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted">
+                            Files Downloaded
+                        </small>
+
+                        <h4>
+                            {{ alert.files_downloaded }}
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Failed Attempts -->
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted">
+                            Failed Login Attempts
+                        </small>
+
+                        <h4>
+                            {{ alert.failed_attempts }}
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Download Size -->
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted">
+                            Download Size
+                        </small>
+
+                        <h4>
+                            {{ alert.download_size_mb|floatformat:2 }} MB
+                        </h4>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Sensitive Access -->
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted">
+                            Sensitive File Access
+                        </small>
+
+                        {% if alert.sensitive_access %}
+
+                            <h4 class="text-danger">
+                                Yes
+                            </h4>
+
+                        {% else %}
+
+                            <h4 class="text-success">
+                                No
+                            </h4>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Alert Status -->
+
+                <div class="col-md-4">
+
+                    <div class="border rounded p-3">
+
+                        <small class="text-muted">
+                            Alert Status
+                        </small>
+
+                        {% if alert.is_resolved %}
+
+                            <h4 class="text-success">
+                                Resolved
+                            </h4>
+
+                        {% else %}
+
+                            <h4 class="text-danger">
+                                Open
+                            </h4>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Resolve / Reopen -->
+
+    <div class="card bg-dark text-white shadow mb-4">
+
+        <div class="card-body">
+
+            {% if alert.is_resolved %}
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <h5 class="text-success">
+                            ✅ This alert has been resolved
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            The alert is currently marked as resolved.
+                        </p>
+                    </div>
+
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="reopen"
+                            class="btn btn-warning"
+                        >
+                            Reopen Alert
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <h5 class="text-danger">
+                            🚨 Investigation Required
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            This alert is currently open.
+                        </p>
+
+                    </div>
+
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="resolve"
+                            class="btn btn-success"
+                        >
+                            ✓ Mark as Resolved
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

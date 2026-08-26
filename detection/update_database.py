@@ -15,67 +15,89 @@ def update_database():
     )
 
     print("Rows found:", len(df))
-    print(
-        "Unique employees:",
-        df["employee_id"].nunique()
+
+    # --------------------------------------------------
+    # Clean data
+    # --------------------------------------------------
+
+    df["employee_id"] = (
+        df["employee_id"]
+        .astype(str)
+        .str.strip()
     )
 
-    # Make sure Risk Score is numeric
     df["Risk Score"] = pd.to_numeric(
         df["Risk Score"],
         errors="coerce"
     )
 
-    # Remove rows that don't have a valid risk score
     df = df.dropna(
         subset=["Risk Score"]
     )
 
     # --------------------------------------------------
-    # IMPORTANT:
-    # The CSV has 10,000 activity records but only
-    # 100 employees.
+    # IMPORTANT
     #
-    # Select ONLY the highest-risk record for each
-    # employee so every employee gets ONE current alert.
+    # Select the record with the HIGHEST numerical
+    # Risk Score for each employee.
     # --------------------------------------------------
 
     df = (
         df.sort_values(
-            "Risk Score",
-            ascending=False
+            ["employee_id", "Risk Score"],
+            ascending=[True, False]
         )
         .drop_duplicates(
             subset=["employee_id"],
             keep="first"
         )
+        .copy()
     )
 
     print(
-        "Records selected for alerts:",
-        len(df)
+        "Unique employees selected:",
+        df["employee_id"].nunique()
     )
+
+    print("\nSelected employee risk distribution:")
+
+    print(
+        df["Threat Level"].value_counts()
+    )
+
+    print("\nSelected risk statistics:")
+
+    print(
+        df["Risk Score"].describe()
+    )
+
+    # --------------------------------------------------
+    # Prepare alerts
+    # --------------------------------------------------
 
     alerts_to_create = []
 
     with transaction.atomic():
 
-        # Remove all previous alerts
-        print("Removing old alerts...")
+        print("\nRemoving old alerts...")
 
         Alert.objects.all().delete()
 
-        # Create/update employees and prepare alerts
+        # ----------------------------------------------
+        # Create/update employees and alerts
+        # ----------------------------------------------
+
         for _, row in df.iterrows():
 
             employee_id = str(
                 row["employee_id"]
             ).strip()
 
-            # Create or update employee
             employee, created = (
                 Employee.objects.update_or_create(
+
                     employee_id=employee_id,
+
                     defaults={
                         "full_name":
                             f"Employee {employee_id}"
@@ -84,7 +106,7 @@ def update_database():
             )
 
             # ------------------------------------------
-            # Read AI prediction values
+            # Values from AI prediction
             # ------------------------------------------
 
             risk_score = float(
@@ -111,66 +133,117 @@ def update_database():
                 row["download_size_mb"]
             )
 
-            sensitive_access = bool(
-                int(row["sensitive_access"])
-            )
+            # Handle sensitive_access safely
+            sensitive_value = row[
+                "sensitive_access"
+            ]
+
+            if isinstance(
+                sensitive_value,
+                str
+            ):
+
+                sensitive_access = (
+                    sensitive_value.strip().lower()
+                    in [
+                        "1",
+                        "true",
+                        "yes"
+                    ]
+                )
+
+            else:
+
+                sensitive_access = bool(
+                    sensitive_value
+                )
 
             # ------------------------------------------
-            # Build AI explanation
+            # Build explanation
             # ------------------------------------------
 
             reasons = []
 
-            if files_downloaded >= 7:
+            if files_downloaded >= 10:
+
                 reasons.append(
                     f"High file downloads "
                     f"({files_downloaded})"
                 )
 
-            if failed_attempts >= 2:
+            elif files_downloaded >= 7:
+
+                reasons.append(
+                    f"Elevated file downloads "
+                    f"({files_downloaded})"
+                )
+
+            if failed_attempts >= 5:
+
                 reasons.append(
                     f"Multiple failed login attempts "
                     f"({failed_attempts})"
                 )
 
-            if download_size_mb >= 100:
+            elif failed_attempts >= 2:
+
                 reasons.append(
-                    f"Large download size "
+                    f"Repeated failed login attempts "
+                    f"({failed_attempts})"
+                )
+
+            if download_size_mb >= 500:
+
+                reasons.append(
+                    f"Very large download "
+                    f"({download_size_mb:.2f} MB)"
+                )
+
+            elif download_size_mb >= 100:
+
+                reasons.append(
+                    f"Large download "
                     f"({download_size_mb:.2f} MB)"
                 )
 
             if sensitive_access:
+
                 reasons.append(
                     "Sensitive file access detected"
                 )
 
-            if login_hour < 7 or login_hour >= 22:
+            if login_hour < 6 or login_hour >= 22:
+
                 reasons.append(
                     f"Unusual login hour "
                     f"({login_hour}:00)"
                 )
 
             if not reasons:
+
                 reasons.append(
-                    "AI detected an unusual "
-                    "activity pattern"
+                    "No significant suspicious "
+                    "activity detected."
                 )
 
             reason = (
                 f"AI detected {threat_level} risk. "
                 f"Risk score: {risk_score:.2f}. "
                 + ". ".join(reasons)
-                + "."
             )
 
             # ------------------------------------------
-            # Prepare ONE alert for this employee
+            # Create alert
             # ------------------------------------------
 
             alerts_to_create.append(
+
                 Alert(
+
                     employee=employee,
+
                     risk_score=risk_score,
+
                     severity=threat_level,
 
                     login_hour=login_hour,
@@ -188,26 +261,48 @@ def update_database():
                         sensitive_access,
 
                     reason=reason
+
                 )
             )
 
         print(
-            "Prepared alerts:",
+            "\nPrepared alerts:",
             len(alerts_to_create)
         )
 
-        # Insert alerts
+        # ----------------------------------------------
+        # Insert all alerts
+        # ----------------------------------------------
+
         Alert.objects.bulk_create(
             alerts_to_create,
             batch_size=100
         )
 
+    # --------------------------------------------------
+    # Final information
+    # --------------------------------------------------
+
     print(
-        "Employees updated:",
+        "\nEmployees in database:",
         Employee.objects.count()
     )
 
     print(
         "Alerts created:",
         Alert.objects.count()
+    )
+
+    print("\nFinal Risk Distribution:")
+
+    print(
+        Alert.objects.values(
+            "severity"
+        ).order_by(
+            "severity"
+        )
+    )
+
+    print(
+        "\nDatabase update completed successfully!"
     )

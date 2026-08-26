@@ -35,7 +35,7 @@ INSTALLED_APPS = [
     'detection',
     'explainability',
     'reports',
-    'analytics'
+    'analytics',
 ]
 
 # Middleware

@@ -1,30 +1,48 @@
 from django.shortcuts import render
+
 from employees.models import Employee
 from alerts.models import Alert
 
 
 def dashboard(request):
 
+    # -----------------------------------------
+    # Total employees
+    # -----------------------------------------
+
     total_employees = Employee.objects.count()
 
+    # -----------------------------------------
+    # Risk levels
+    # Count all current alerts regardless of
+    # whether they have been resolved.
+    # -----------------------------------------
+
     critical_alerts = Alert.objects.filter(
-        severity="Critical",
-        is_resolved=False
+        severity="Critical"
     ).count()
 
     medium_risk = Alert.objects.filter(
-        severity="Medium",
-        is_resolved=False
+        severity="Medium"
     ).count()
 
     low_risk = Alert.objects.filter(
-        severity="Low",
-        is_resolved=False
+        severity="Low"
     ).count()
 
-    recent_alerts = Alert.objects.select_related(
-        "employee"
-    ).order_by("-created_at")[:10]
+    # -----------------------------------------
+    # Recent alerts
+    # -----------------------------------------
+
+    recent_alerts = (
+        Alert.objects
+        .select_related("employee")
+        .order_by("-created_at")[:10]
+    )
+
+    # -----------------------------------------
+    # Context
+    # -----------------------------------------
 
     context = {
         "total_employees": total_employees,

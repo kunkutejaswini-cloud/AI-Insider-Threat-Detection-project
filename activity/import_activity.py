@@ -3,18 +3,30 @@ from datetime import datetime, timedelta
 
 from employees.models import Employee
 from activity.models import ActivityLog
+from activity.process_activity import process_all_activity
 
 
 def import_activity():
+
+    # -----------------------------------------
+    # Read activity dataset
+    # -----------------------------------------
 
     df = pd.read_csv(
         "dataset/employee_activity_logs.csv"
     )
 
+    # -----------------------------------------
     # Remove existing activity logs
+    # -----------------------------------------
+
     ActivityLog.objects.all().delete()
 
     created = 0
+
+    # -----------------------------------------
+    # Import activity records
+    # -----------------------------------------
 
     for index, row in df.iterrows():
 
@@ -22,20 +34,51 @@ def import_activity():
             employee_id=row["employee_id"]
         ).first()
 
+        # Skip unknown employees
         if not employee:
             continue
 
-        # Convert login hour into a datetime
-        login_hour = int(row["login_hour"])
+        # -----------------------------------------
+        # Login hour
+        # -----------------------------------------
 
-        login_time = datetime(
-            2026,
-            8,
-            1
-        ) + timedelta(
-            days=index % 30,
-            hours=login_hour
+        login_hour = int(
+            row["login_hour"]
         )
+
+        # -----------------------------------------
+        # Create login datetime
+        # -----------------------------------------
+
+        login_time = (
+            datetime(
+                2026,
+                8,
+                1
+            )
+            + timedelta(
+                days=index % 30,
+                hours=login_hour
+            )
+        )
+
+        # -----------------------------------------
+        # Login status
+        # -----------------------------------------
+
+        failed_attempts = int(
+            row["failed_attempts"]
+        )
+
+        login_status = (
+            "Failed"
+            if failed_attempts > 0
+            else "Success"
+        )
+
+        # -----------------------------------------
+        # Create ActivityLog
+        # -----------------------------------------
 
         ActivityLog.objects.create(
 
@@ -43,7 +86,10 @@ def import_activity():
 
             login_time=login_time,
 
-            logout_time=login_time + timedelta(hours=8),
+            logout_time=(
+                login_time
+                + timedelta(hours=8)
+            ),
 
             ip_address="192.168.1.100",
 
@@ -53,13 +99,9 @@ def import_activity():
 
             browser="Chrome",
 
-            login_status="Failed"
-            if int(row["failed_attempts"]) > 0
-            else "Success",
+            login_status=login_status,
 
-            failed_attempts=int(
-                row["failed_attempts"]
-            ),
+            failed_attempts=failed_attempts,
 
             files_accessed=int(
                 row["files_downloaded"]
@@ -80,4 +122,32 @@ def import_activity():
 
         created += 1
 
-    print("Activity logs created:", created)
+    # -----------------------------------------
+    # Import completed
+    # -----------------------------------------
+
+    print(
+        "Activity logs created:",
+        created
+    )
+
+    # -----------------------------------------
+    # Automatic AI risk detection
+    # -----------------------------------------
+
+    print(
+        "Starting automatic AI risk detection..."
+    )
+
+    processed = process_all_activity()
+
+    print(
+        "Automatic AI risk detection completed."
+    )
+
+    print(
+        "Employees risk-analyzed:",
+        processed
+    )
+
+    return created
