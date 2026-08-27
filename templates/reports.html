@@ -6,44 +6,105 @@
 
 <h2 class="text-info mb-4">Reports Dashboard</h2>
 
-<div class="row">
-
+<!-- Your existing summary cards -->
+<div class="row mb-5">
     <div class="col-md-3">
-        <div class="card bg-primary text-white">
+        <div class="card bg-primary text-white shadow">
             <div class="card-body">
                 <h3>{{ total }}</h3>
-                <p>Total Employees</p>
+                <p class="mb-0">Total Employees</p>
             </div>
         </div>
     </div>
-
     <div class="col-md-3">
-        <div class="card bg-danger text-white">
+        <div class="card bg-danger text-white shadow">
             <div class="card-body">
                 <h3>{{ critical }}</h3>
-                <p>Critical Threats</p>
+                <p class="mb-0">Critical Threats</p>
             </div>
         </div>
     </div>
-
     <div class="col-md-3">
-        <div class="card bg-warning text-dark">
+        <div class="card bg-warning text-dark shadow">
             <div class="card-body">
                 <h3>{{ medium }}</h3>
-                <p>Medium Threats</p>
+                <p class="mb-0">Medium Threats</p>
             </div>
         </div>
     </div>
-
     <div class="col-md-3">
-        <div class="card bg-success text-white">
+        <div class="card bg-success text-white shadow">
             <div class="card-body">
                 <h3>{{ low }}</h3>
-                <p>Low Threats</p>
+                <p class="mb-0">Low Threats</p>
             </div>
         </div>
     </div>
-
 </div>
+
+<!-- NEW: System Access Analytics Chart -->
+<!-- NEW: System Access Analytics Chart -->
+<div class="row">
+    <!-- Reduced column width to col-md-5 so it doesn't stretch too wide -->
+    <div class="col-md-5">
+        <div class="card bg-dark text-white shadow">
+            <div class="card-header border-secondary">
+                <h5 class="text-info mb-0">System Access Analytics</h5>
+            </div>
+            <div class="card-body">
+                <!-- MAGIC FIX: The wrapper div explicitly limits the height -->
+                <div style="position: relative; height: 260px; width: 100%; display: flex; justify-content: center;">
+                    <canvas id="loginChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Script to render the chart -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('loginChart').getContext('2d');
+        
+        // Reverted back to your REAL database data!
+        const labels = JSON.parse('{{ chart_labels|safe }}');
+        const data = JSON.parse('{{ chart_data|safe }}');
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Login Attempts',
+                    data: data,
+                    backgroundColor: [
+                                   // Bootstrap Success Green
+                        '#dc3545',
+                        '#198754'  // Bootstrap Danger Red
+                    ],
+                    borderWidth: 0, // Removed the harsh borders
+                    hoverOffset: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // Prevents the chart from stretching infinitely
+                cutout: '75%', // Makes the doughnut ring thinner and more modern
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#adb5bd', // Subtle gray text for dark mode
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
 
 {% endblock %}

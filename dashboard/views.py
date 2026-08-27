@@ -1,9 +1,9 @@
 from django.shortcuts import render
-
+from django.contrib.auth.decorators import login_required
 from employees.models import Employee
 from alerts.models import Alert
 
-
+@login_required(login_url='/admin/login/')
 def dashboard(request):
 
     # -----------------------------------------
